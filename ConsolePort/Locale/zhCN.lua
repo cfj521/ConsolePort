@@ -1042,6 +1042,8 @@ L['High'] = '高';
 L['Higher is slower.'] = '值越高越慢。';
 L['Higher values appear on top of lower values. Valid range 0-10000.'] = '较高的值显示在较低值之上。有效范围 0-10000。';
 L['Highlight Color'] = '高亮颜色';
+L['Hold a ring binding without moving the stick to open the ring editor.'] = '按住环的绑定且不移动摇杆，即可打开环编辑器。';
+L['Hold to Edit'] = '按住编辑';
 L['Honor'] = '荣誉';
 L['Horizontal Offset'] = '水平偏移';
 L['Horizontal offset from anchor point.'] = '锚点的水平偏移。';
@@ -1407,6 +1409,7 @@ L['Show Friendly Tooltip'] = '显示友方提示框';
 L['Show Gauge'] = '显示仪表';
 L['Show Grid'] = '显示网格';
 L['Show group loot rolls in the quick menu, allowing you to roll on items using gamepad buttons while in combat.'] = '在快捷菜单中显示组队拾取掷骰，允许你在战斗中使用手柄按钮对物品掷骰。';
+L['Show Hard Target Tooltip'] = '显示硬目标提示框';
 L['Show help for command(s).'] = '显示命令的帮助。';
 L['Show Hotkeys'] = '显示快捷键';
 L['Show icon above the current enemy soft target.'] = '在当前敌方软目标上方显示图标。';
@@ -1443,6 +1446,7 @@ L['Show the tooltip of the interactable you are facing.'] = '显示你面对的�
 L['Show the tooltip of the unit under the reticle while the cursor is hidden or centered.'] = '光标隐藏或居中时，显示准星下方单位的提示框。';
 L['Show the tooltip of your enemy soft target.'] = '显示敌方软目标的提示框。';
 L['Show the tooltip of your friendly soft target.'] = '显示友方软目标的提示框。';
+L['Show the tooltip of your current target whenever no aiming, interact or reticle tooltip is showing.'] = '在未显示瞄准、互动或准星提示框时，显示你当前目标的提示框。';
 L['Show the watch bars at the bottom of the toolbar.'] = '在工具栏底部显示监视条。';
 L['Show tooltips on buttons when moused over.'] = '鼠标悬停时在按钮上显示提示框。';
 L['Show Type Icon'] = '显示类型图标';
@@ -1615,6 +1619,7 @@ L['Watch Bar'] = '监视条';
 L['Watch Bar Backdrop Color'] = '监视条背景颜色';
 L['Watch bars include XP, reputation, honor, artifact power, azerite, and house favor where available.'] = '监视条包括经验、声望、荣誉、神器能量、艾泽里特，以及可用时的宅邸好感。';
 L['When disabled, a button press will also act as a cursor click.'] = '禁用时，按下按钮也会作为光标点击。';
+L['When disabled, rings can only be edited from the ConsolePort settings.'] = '禁用时，只能在 ConsolePort 设置中编辑环。';
 L['When disabled, you will need to press the accept button to confirm a selection.'] = '禁用时，你需要按下接受按钮以确认选择。';
 L['When enabled, a tap will act as a button press.'] = '启用时，点击将作为按下按钮。';
 L['When set to both sticks, cursor only disables when both sticks are used together.'] = '设置为两个摇杆时，只有同时使用两个摇杆时光标才会禁用。';
@@ -1768,7 +1773,6 @@ L['HIGH'] = '高';
 L['Hold Shift + Left Click to move.'] = '按住 Shift + 左键单击以移动。';
 L['HORIZONTAL'] = '水平';
 L['Implicit'] = '隐式';
-L['Incompatible with %s.'] = '与 %s 不兼容。';
 L['Invalid item removed from %s in slot %d.'] = '已从 %s 的槽位 %d 中移除无效物品。';
 L['Invalid layout data, ignoring changes.'] = '布局数据无效，已忽略更改。';
 L['Invalid spell removed from %s in slot %d.'] = '已从 %s 的槽位 %d 中移除无效法术。';
@@ -1794,7 +1798,6 @@ L['No connected devices found.'] = '未找到已连接的设备。';
 L['NoCombat'] = '战斗中禁用';
 L['Normal'] = '正常';
 L['Normal scale.'] = '正常比例。';
-L['On Press'] = '按下时';
 L['Opacity condition of the element. Accepts pairs of a macro condition and an opacity in percentage, or a single opacity value.'] = '元素的不透明度条件。接受宏条件与不透明度百分比组成的成对值，或单个不透明度值。';
 L['OUTLINE'] = '描边';
 L['Page condition of the element. Accepts pairs of a macro condition and a page identifier, or a single page number.'] = '元素的页面条件。接受宏条件与页面标识符组成的成对值，或单个页面编号。';
@@ -1874,7 +1877,6 @@ L['THICKOUTLINE'] = '粗描边';
 L['This action will remove all your saved settings and reload your interface.'] = '此操作将清除你所有已保存的设置并重新加载界面。';
 L['Timeout'] = '超时';
 L['Tints the texture with the applicable color.'] = '用适用的颜色为纹理着色。';
-L['To interact with a target, use the binding %s.'] = '要与目标互动，请使用快捷键 %s。';
 L['TOP'] = '上方';
 L['TOPLEFT'] = '左上';
 L['TOPRIGHT'] = '右上';
@@ -1893,7 +1895,6 @@ L['Vehicle UI is active.'] = '载具界面处于激活状态。';
 L['Vertex color condition of the texture. Accepts pairs of a macro condition and a hexadecimal color, or a single color.'] = '纹理的顶点颜色条件。接受宏条件与十六进制颜色组成的成对值，或单个颜色。';
 L['VERTICAL'] = '垂直';
 L['Visibility condition of the element. Accepts pairs of a macro condition and a visibility state, or a single visibility state.'] = '元素的可见性条件。接受宏条件与可见性状态组成的成对值，或单个可见性状态。';
-L['When Untargeted'] = '无目标时';
 L['Width condition of the texture. Accepts pairs of a macro condition and a width, or a single width.'] = '纹理的宽度条件。接受宏条件与宽度组成的成对值，或单个宽度。';
 L['Your gamepad configuration has changed.'] = '你的手柄配置已更改。';
 ---------------------------------------------------------------
@@ -1969,29 +1970,39 @@ L['DividerMid'] = '中分隔符';
 L['DividerLeft'] = '左分隔符';
 L['DividerRight'] = '右分隔符';
 L['Player action bar setup.'] = '玩家动作条配置。';
-
 ---------------------------------------------------------------
--- Legacy 3.3.15 strings
+-- Additional display strings
 ---------------------------------------------------------------
--- Upstream reworded these after 3.3.15, so they are gone from the
--- current enUS list, but the released 3.3.15 build still asks for
--- them by these exact keys.
+L['A doubled modifier is a bar of its own and cannot be combined with others.'] = '双击修饰键本身就是一个独立的动作条，无法与其他修饰键组合。';
+L['Camera'] = '镜头';
+L['Faction'] = '阵营';
+L['Friendly'] = '友方';
+L['Gyro'] = '陀螺仪';
+L['Hostile'] = '敌对';
+L['Off'] = '关闭';
+L['Player'] = '玩家';
+L['Redirect'] = '重定向';
+L['Tapping the same modifier twice needs the Doubled Bar option enabled.'] = '双击同一修饰键需要启用“双击动作条”选项。';
+L['Those modifiers do not form a layer that can be bound.'] = '这些修饰键无法组成可绑定的层。';
 ---------------------------------------------------------------
-L['Always show tooltip for an automatically acquired target, as long as it exists.'] = '只要目标存在，始终为自动获取的目标显示提示框。';
-L['Automatic Tooltip Duration'] = '自动提示框持续时间';
-L['Duration under which a tooltip is displayed for an acquired target or interactable, in milliseconds.'] = '已获取的目标或可交互物显示提示框的持续时间，以毫秒为单位。';
-L['Hold Target Tab Targeting'] = '按住选目标的 Tab 选取';
-L['Lock Automatic Tooltip'] = '锁定自动提示框';
-L['Minimal Interact Nameplate Tooltip'] = '最小化互动姓名板提示框';
-L['Removes the tooltip background for a minimalistic look.'] = '移除提示框背景以获得简约外观。';
-L['Show Interact Hint'] = '显示互动提示';
-L['Show Tooltip'] = '显示提示框';
-L['Show Tooltip Under Reticle'] = '显示准心下的提示框';
-L['Show interact binding hint on interactables.'] = '在可交互物上显示互动快捷键提示。';
-L['Show interact tooltip on nameplates, when applicable.'] = '在适用时在姓名板上显示互动提示框。';
-L['Show tooltip for enemy target.'] = '显示敌方目标的提示框。';
-L['Show tooltip for friendly target.'] = '显示友方目标的提示框。';
-L['Show tooltip for interactables.'] = '显示可交互物的提示框。';
-L['Show tooltip for the unit under the reticle while the cursor is hidden or centered.'] = '当光标隐藏或居中时，显示准心下单位的提示框。';
-L['Use Interact Nameplate Tooltip'] = '使用互动姓名板提示框';
-L['Whether Target Hostile (Hold) and Target Friendly (Hold) also tab to the nearest target. On Press: tab when pressed, then the reticle adjusts the pick while held. When Untargeted: tab on release if nothing is targeted.'] = '是否让“选取敌对（按住）”和“选取友方（按住）”同时 Tab 选取最近目标。按下时：按下即 Tab 选取，按住期间由准心调整选择。无目标时：没有目标则在松开时 Tab 选取。';
+-- Option values
+---------------------------------------------------------------
+L['FULLSCREEN'] = '全屏';
+L['FULLSCREEN_DIALOG'] = '全屏对话框';
+L['TOOLTIP'] = '提示框';
+---------------------------------------------------------------
+-- Cluster designs
+---------------------------------------------------------------
+L['Beveled Silver'] = '斜角银色';
+L['Round Silver'] = '圆形银色';
+L['Round Gold'] = '圆形金色';
+L['Hex Gold'] = '六边形金色';
+L['Squared Gold'] = '方形金色';
+L['Cluster - %s'] = '集群 - %s';
+L['Cluster - Orthodox'] = '集群 - 正统';
+L['Cluster Design'] = '集群外观';
+L['Choose the shape and finish of the cluster buttons. Gold designs also style the pet ring.'] = '选择集群按钮的形状和材质。金色外观也会应用到宠物环。';
+L['Cooldown Swipe Color'] = '冷却扫掠颜色';
+L['Color and opacity of regular cooldown and swing timer shading.'] = '常规冷却和挥击计时器遮罩的颜色与不透明度。';
+L['Global Cooldown Swipe Color'] = '公共冷却扫掠颜色';
+L['Color and opacity of the global cooldown shading on cluster buttons.'] = '集群按钮上公共冷却遮罩的颜色与不透明度。';
