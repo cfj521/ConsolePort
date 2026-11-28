@@ -226,12 +226,7 @@ function FlyoutButton:SetBindings(primary, allBindings)
 			self:RefreshBinding(modifier, emulation and allBindings[NOMOD] or primary)
 		end
 	end
-	-- A modifier with no binding of its own borrows the icon of the
-	-- unmodified button, unless strict bindings hold the slot empty.
-	local fallback = allBindings[NOMOD];
-	if db('layersStrictModifiers') then
-		fallback = allBindings[self.mod];
-	end
+	local fallback = db('layersStrictModifiers') and allBindings[self.mod] or allBindings[NOMOD];
 	self:RefreshBinding(self.mod, fallback)
 	self:RefreshBinding(ALT .. self.mod, allBindings[ALT .. self.mod])
 	self:UpdateVisibility(self.VisibilityState.NoBinding, false)

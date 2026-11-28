@@ -249,16 +249,6 @@ function CPClusterBar:OnLoad()
 	]])
 end
 
--- Strict bindings only change what an empty flyout slot shows, not
--- which bindings exist, so the snapshot is redrawn as it is.
-function CPClusterBar:OnStrictChanged()
-	if not env:IsActive(self) then return end;
-	local bindings = env.Manager:GetBindings()
-	if bindings then
-		self:OnNewBindings(bindings)
-	end
-end
-
 function CPClusterBar:SetProps(props)
 	self:SetDynamicProps(props)
 	self:UpdateClusters(props.children or {})
@@ -268,6 +258,14 @@ end
 
 function CPClusterBar:OnPropsUpdated()
 	self:SetProps(self.props)
+end
+
+function CPClusterBar:OnStrictChanged()
+	if not env:IsActive(self) then return end;
+	local bindings = env.Manager:GetBindings()
+	if bindings then
+		self:OnNewBindings(bindings)
+	end
 end
 
 function CPClusterBar:OnNewBindings(bindings)
