@@ -524,8 +524,11 @@ function LoadoutInfo:RefreshCollections(flatten)
 			end
 
 			if isNewAPI then
+				-- NOTE: a mount is summoned by its spell name, so the action is
+				-- built by name and not by ID: an action holding the ID draws
+				-- its icon but the secure slot casts nothing.
 				local ConvertHalfAssedCompanionAPI = not CPAPI.IsModernVersion and function(id)
-					return self.SecureHandlerMap.spellID(getMountSpellID(id))
+					return self.SecureHandlerMap.mountSpell(getMountSpellID(id))
 				end;
 
 				AddCollection(mounts, {
@@ -540,7 +543,7 @@ function LoadoutInfo:RefreshCollections(flatten)
 					tooltip = function(self, id) GameTooltip.SetSpellByID(self, getMountSpellID(id)) end;
 					texture = function(id) return (select(3, C_MountJournal.GetDisplayedMountInfo(id))) end;
 					title   = function(id) return (select(1, C_MountJournal.GetDisplayedMountInfo(id))) end;
-					map     = function(map, id) return map.spellID(getMountSpellID(id)) end;
+					map     = function(map, id) return map.mountSpell(getMountSpellID(id)) end;
 					header  = ITEMS;
 				})
 			else

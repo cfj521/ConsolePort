@@ -57,47 +57,62 @@ local CampActions = {
 ---------------------------------------------------------------
 -- Mapping from type to usable LAB attributes
 ---------------------------------------------------------------
--- @brief Resolve a mount summon's spell name to its spell ID
--- @param name: localized spell name of a mount summon
--- Actions saved before mounts were mapped by ID keep the name only, and
--- that name is not an identifier the spell API resolves on every locale.
--- A button needs the ID for its icon, cooldown and cast, so the name is
--- resolved through the mount journal instead. The journal is scanned once
--- and the result memoized.
-local MountSpellIDs, IsMountJournalScanned;
+-- @brief Mount summons, resolved through the mount journal
+-- A mount is summoned by its name, so the name is what an action stores and
+-- what the secure slot casts. The name is not a spell identifier the spell
+-- API resolves everywhere, though, and the button asks for such an ID for its
+-- icon, its cooldown and its usability checks. The journal knows both halves,
+-- so the name is mapped to its summoning spell's ID for display, and an
+-- action mistakenly saved by ID is mapped back to its castable name.
+local MountSpellIDByName, MountSpellNameByID, IsMountJournalScanned;
+
+local function ScanMountJournal()
+	MountSpellIDByName, MountSpellNameByID, IsMountJournalScanned = {}, {}, true;
+	if not ( C_MountJournal and C_MountJournal.GetMountIDs ) then return end
+	for _, mountID in ipairs(C_MountJournal.GetMountIDs()) do
+		local spellID = select(2, C_MountJournal.GetMountInfoByID(mountID));
+		local spellName = spellID and CPAPI.GetSpellInfo(spellID).name;
+		if ( spellName and not MountSpellIDByName[spellName] ) then
+			MountSpellIDByName[spellName] = spellID;
+			MountSpellNameByID[spellID]   = spellName;
+		end
+	end
+end
+
+local function ScanMountJournalOnce()
+	if not IsMountJournalScanned then
+		ScanMountJournal()
+	end
+end
 
 local function GetMountSpellIDByName(name)
-	if not ( C_MountJournal and type(name) == 'string' ) then
-		return
-	end
-	if C_MountJournal.GetMountFromSpell then
+	if type(name) ~= 'string' then return end
+	-- the journal resolves the summoning spell's own name directly, which
+	-- covers a name the spell API does not know
+	if ( C_MountJournal and C_MountJournal.GetMountFromSpell ) then
 		local mountID = C_MountJournal.GetMountFromSpell(name);
 		local spellID = mountID and select(2, C_MountJournal.GetMountInfoByID(mountID));
 		if spellID then
 			return spellID;
 		end
 	end
-	if IsMountJournalScanned then
-		return MountSpellIDs[name];
-	end
-	IsMountJournalScanned, MountSpellIDs = true, {};
-	if C_MountJournal.GetMountIDs then
-		for _, mountID in ipairs(C_MountJournal.GetMountIDs()) do
-			local spellID = select(2, C_MountJournal.GetMountInfoByID(mountID));
-			local spellName = spellID and CPAPI.GetSpellInfo(spellID).name;
-			if ( spellName and not MountSpellIDs[spellName] ) then
-				MountSpellIDs[spellName] = spellID;
-			end
-		end
-	end
-	return MountSpellIDs[name];
+	ScanMountJournalOnce()
+	return MountSpellIDByName[name];
+end
+
+local function GetMountSpellNameByID(spellID)
+	if type(spellID) ~= 'number' then return end
+	ScanMountJournalOnce()
+	return MountSpellNameByID[spellID];
 end
 
 local function GetUsableSpellID(data)
 	local spell = data.spell;
 	-- NOTE: a spell can be stored by name, by ID, or with a link only. The
-	-- action button needs a numeric ID for its icon, cooldown, usability
-	-- checks and cast, so every form is resolved to one here.
+	-- action button needs a numeric ID for its icon, cooldown and usability
+	-- checks, so every form is resolved to one here. The cast does not read
+	-- this - the secure slot casts the stored action - which is why a mount
+	-- keeps its name (see ActionMap.mountSpell).
 	return tonumber(data.spellID)
 		or tonumber(data.link and data.link:match('spell:(%d+)'))
 		or tonumber(spell)
@@ -294,6 +309,18 @@ env.ActionValidationMap = {
 		local spellID = tonumber(spell)
 			or ( spell and tonumber(spell:match('spell:(%d+)')) )
 			or ( link and tonumber(link:match('spell:(%d+)')) );
+
+		-- NOTE: a mount is summoned by its spell NAME, so an entry saved with
+		-- the summoning spell's ID - which a previous build wrote - is put
+		-- back on its name before anything tries to resolve that ID. Without
+		-- the name the secure slot has nothing it can cast.
+		if type(spell) == 'number' then
+			local mountName = GetMountSpellNameByID(spell);
+			if mountName then
+				data.spell = mountName;
+				return data;
+			end
+		end
 
 		if spellID and not CPAPI.GetSpellInfo(spellID).spellID and not C_Spell.GetSpellLink(spellID) then
 			-- NOTE: if the spellID is not found, the spell is invalid,

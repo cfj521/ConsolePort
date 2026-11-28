@@ -49,19 +49,19 @@ ActionMap = db:Register('ActionMap', {
 	-----------------------------------------------------------
 	-- @brief Map a mount's summoning spell to an action
 	-- @param spellID: spell ID of the summoning spell
-	-- A mount is summoned by its spell name, so the name is what the secure
-	-- slot casts and what the action keeps. The name is not an identifier
-	-- the spell API resolves on every locale though, and a button resolves
-	-- its spell for the icon, the cooldown and the usability checks, so the
-	-- ID and the link are stored next to the name.
+	-- A mount is summoned by its spell NAME, so the name is what the action
+	-- keeps: the ring copies the saved action onto its secure `spell`
+	-- attribute and the client casts that value by name. The same name goes
+	-- to the button, which is why the link comes along - it carries the ID
+	-- the button needs for the icon, the cooldown and the usability checks,
+	-- and the name alone does not resolve through the spell API everywhere.
 	mountSpell = function(spellID)
 		local spellName = CPAPI.GetSpellInfo(spellID).name;
 		if spellName then
 			return {
-				type    = 'spell';
-				spell   = spellName;
-				spellID = spellID;
-				link    = C_Spell.GetSpellLink(spellID);
+				type  = 'spell';
+				spell = spellName;
+				link  = C_Spell.GetSpellLink(spellID) or C_Spell.GetSpellLink(spellName);
 			}
 		end
 	end;
