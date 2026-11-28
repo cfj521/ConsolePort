@@ -243,23 +243,22 @@ env.ActionValidationMap = {
 				idx
 			);
 		end
-		-- NOTE: Only an ID or a link can tell whether a spell is gone. Entries
-		-- stored by name alone must be kept: mounts are mapped as spells and
-		-- have to be cast by their spell name, which does not resolve back
-		-- into a spell on every locale.
-		local identifier = tonumber(spell) or link;
+		-- NOTE: A spell can be saved by name, by ID, or with a link only.
+		-- Only a numeric ID can actually be checked: the spell API does not
+		-- resolve every name, and mounts in particular are summoned by their
+		-- spell name, which does not have to resolve back into a spell.
+		local spellID = tonumber(spell)
+			or ( spell and tonumber(spell:match('spell:(%d+)')) )
+			or ( link and tonumber(link:match('spell:(%d+)')) );
 
-		if identifier then
-			local info = CPAPI.GetSpellInfo(identifier)
-			if not info.spellID and not C_Spell.GetSpellLink(identifier) then
-				-- NOTE: if the spellID is not found, the spell is invalid,
-				-- at least for the current character.
-				return CPAPI.Log('Invalid spell removed from %s:\nID: %s\nLink: %s',
-					db.Bindings:ConvertRingSetIDToDisplayName(setID),
-					tostring(identifier),
-					tostring(link)
-				);
-			end
+		if spellID and not CPAPI.GetSpellInfo(spellID).spellID and not C_Spell.GetSpellLink(spellID) then
+			-- NOTE: if the spellID is not found, the spell is invalid,
+			-- at least for the current character.
+			return CPAPI.Log('Invalid spell removed from %s:\nID: %s\nLink: %s',
+				db.Bindings:ConvertRingSetIDToDisplayName(setID),
+				tostring(spell),
+				tostring(link)
+			);
 		end
 		-- NOTE: No inline replacement is safe here, since some spells are not
 		-- usable by their IDs. Ideally we'd replace all strings with spellIDs here,

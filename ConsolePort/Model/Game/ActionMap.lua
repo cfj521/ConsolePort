@@ -6,7 +6,11 @@ local _, db = ...;
 -- button needs. Read at runtime by the rings, and by the loadout
 -- editor in the config module.
 ---------------------------------------------------------------
-local ActionMap = db:Register('ActionMap', {
+-- NOTE: the local has to be declared before the table is built. A local is
+-- not in scope inside its own initializer, so with a single assignment the
+-- self-calls below would look up a global `ActionMap` and index nil.
+local ActionMap;
+ActionMap = db:Register('ActionMap', {
 	-- Simple types -------------------------------------------
 	action = function(action) return {
 		type   = 'action';
