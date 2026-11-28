@@ -243,18 +243,23 @@ env.ActionValidationMap = {
 				idx
 			);
 		end
-		if not spell then
-			spell = link;
-		end
-		local info = CPAPI.GetSpellInfo(spell)
-		if not info.spellID and not C_Spell.GetSpellLink(spell) then
-			-- NOTE: if the spellID is not found, the spell is invalid,
-			-- at least for the current character.
-			return CPAPI.Log('Invalid spell removed from %s:\nID: %s\nLink: %s',
-				db.Bindings:ConvertRingSetIDToDisplayName(setID),
-				tostring(spell),
-				tostring(link)
-			);
+		-- NOTE: Only an ID or a link can tell whether a spell is gone. Entries
+		-- stored by name alone must be kept: mounts are mapped as spells and
+		-- have to be cast by their spell name, which does not resolve back
+		-- into a spell on every locale.
+		local identifier = tonumber(spell) or link;
+
+		if identifier then
+			local info = CPAPI.GetSpellInfo(identifier)
+			if not info.spellID and not C_Spell.GetSpellLink(identifier) then
+				-- NOTE: if the spellID is not found, the spell is invalid,
+				-- at least for the current character.
+				return CPAPI.Log('Invalid spell removed from %s:\nID: %s\nLink: %s',
+					db.Bindings:ConvertRingSetIDToDisplayName(setID),
+					tostring(identifier),
+					tostring(link)
+				);
+			end
 		end
 		-- NOTE: No inline replacement is safe here, since some spells are not
 		-- usable by their IDs. Ideally we'd replace all strings with spellIDs here,
