@@ -74,7 +74,9 @@ function Button:UpdateLocal()
 	RunNextFrame(function()
 		env:TriggerEvent('OnButtonUpdated', self)
 		local spellId = self:GetSpellId()
-		if spellId and C_SpellActivationOverlay.IsSpellOverlayed(spellId) then
+		-- NOTE: a spell action can carry a name, and the overlay API only
+		-- takes a numeric spell ID.
+		if type(spellId) == 'number' and C_SpellActivationOverlay.IsSpellOverlayed(spellId) then
 			self:ShowOverlayGlow()
 		else
 			self:HideOverlayGlow()

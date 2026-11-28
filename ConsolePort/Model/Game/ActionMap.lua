@@ -38,11 +38,31 @@ ActionMap = db:Register('ActionMap', {
 		return ActionMap.spellID(spellID)
 	end;
 	-----------------------------------------------------------
+	-- @brief Map a mount to an action
+	-- @param mountID: mount journal ID
 	mount = function(mountID)
 		local spellID = select(2, C_MountJournal.GetMountInfoByID(mountID));
-		local spellName = spellID and CPAPI.GetSpellInfo(spellID).name;
+		if spellID then
+			return ActionMap.mountSpell(spellID)
+		end
+	end;
+	-----------------------------------------------------------
+	-- @brief Map a mount's summoning spell to an action
+	-- @param spellID: spell ID of the summoning spell
+	-- A mount is summoned by its spell name, so the name is what the secure
+	-- slot casts and what the action keeps. The name is not an identifier
+	-- the spell API resolves on every locale though, and a button resolves
+	-- its spell for the icon, the cooldown and the usability checks, so the
+	-- ID and the link are stored next to the name.
+	mountSpell = function(spellID)
+		local spellName = CPAPI.GetSpellInfo(spellID).name;
 		if spellName then
-			return ActionMap.spellID(spellName)
+			return {
+				type    = 'spell';
+				spell   = spellName;
+				spellID = spellID;
+				link    = C_Spell.GetSpellLink(spellID);
+			}
 		end
 	end;
 	-----------------------------------------------------------

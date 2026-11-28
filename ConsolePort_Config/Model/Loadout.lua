@@ -516,34 +516,45 @@ function LoadoutInfo:RefreshCollections(flatten)
 	-- Mounts
 	do  local mounts, isNewAPI = collect(self.Collectors.Mounts, COMPANION_MOUNT)
 		if IsDataValid(mounts) then
+			-- GetDisplayedMountInfo returns the mount's display data, with the
+			-- summoning spell ID as the second value. Everything below needs
+			-- that ID, not the list it is packed in.
+			local function getMountSpellID(id)
+				return (select(2, C_MountJournal.GetDisplayedMountInfo(id)))
+			end
+
 			if isNewAPI then
-				local ConvertHalfAssedCompanionAPI = not CPAPI.IsModernVersion and function(...)
-					return self.SecureHandlerMap.spell(nil, nil, C_MountJournal.GetDisplayedMountInfo(...))
+				local ConvertHalfAssedCompanionAPI = not CPAPI.IsModernVersion and function(id)
+					return self.SecureHandlerMap.spellID(getMountSpellID(id))
 				end;
 
 				AddCollection(mounts, {
 					name    = MOUNTS;
-					match   = C_ActionBar.FindSpellActionButtons;
+					-- NOTE: keep the whole field nil when the API is missing,
+					-- the loadout selector treats a nil matcher as "no match".
+					match   = C_ActionBar.FindSpellActionButtons and function(id)
+						return C_ActionBar.FindSpellActionButtons(getMountSpellID(id))
+					end;
 					pickup  = CPAPI.IsModernVersion and C_MountJournal.Pickup;
 					append  = ConvertHalfAssedCompanionAPI;
-					tooltip = function(self, id) GameTooltip.SetSpellByID(self, (select(2, C_MountJournal.GetDisplayedMountInfo(id)))) end;
+					tooltip = function(self, id) GameTooltip.SetSpellByID(self, getMountSpellID(id)) end;
 					texture = function(id) return (select(3, C_MountJournal.GetDisplayedMountInfo(id))) end;
 					title   = function(id) return (select(1, C_MountJournal.GetDisplayedMountInfo(id))) end;
-					map     = function(map, id) return map.spellID(C_MountJournal.GetDisplayedMountInfo(id)) end;
+					map     = function(map, id) return map.spellID(getMountSpellID(id)) end;
 					header  = ITEMS;
 				})
 			else
-				local getMountSpellID = function(id)
+				local getCompanionMountSpellID = function(id)
 					return (select(3, GetCompanionInfo(COMPANION_MOUNT, id)))
 				end;
 
 				AddCollection(mounts, {
 					name    = MOUNTS;
-					pickup  = function(id) return C_Spell.PickupSpell(getMountSpellID(id)) end;
-					tooltip = function(self, id) GameTooltip.SetSpellByID(self, getMountSpellID(id)) end;
+					pickup  = function(id) return C_Spell.PickupSpell(getCompanionMountSpellID(id)) end;
+					tooltip = function(self, id) GameTooltip.SetSpellByID(self, getCompanionMountSpellID(id)) end;
 					texture = function(id) return (select(4, GetCompanionInfo(COMPANION_MOUNT, id))) end;
 					title   = function(id) return (select(2, GetCompanionInfo(COMPANION_MOUNT, id))) end;
-					map     = function(map, id) return map.spellID(getMountSpellID(id)) end;
+					map     = function(map, id) return map.spellID(getCompanionMountSpellID(id)) end;
 					header  = ITEMS;
 				})
 			end

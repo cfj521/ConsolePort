@@ -57,9 +57,53 @@ local CampActions = {
 ---------------------------------------------------------------
 -- Mapping from type to usable LAB attributes
 ---------------------------------------------------------------
+-- @brief Resolve a mount summon's spell name to its spell ID
+-- @param name: localized spell name of a mount summon
+-- Actions saved before mounts were mapped by ID keep the name only, and
+-- that name is not an identifier the spell API resolves on every locale.
+-- A button needs the ID for its icon, cooldown and cast, so the name is
+-- resolved through the mount journal instead. The journal is scanned once
+-- and the result memoized.
+local MountSpellIDs, IsMountJournalScanned;
+
+local function GetMountSpellIDByName(name)
+	if not ( C_MountJournal and type(name) == 'string' ) then
+		return
+	end
+	if C_MountJournal.GetMountFromSpell then
+		local mountID = C_MountJournal.GetMountFromSpell(name);
+		local spellID = mountID and select(2, C_MountJournal.GetMountInfoByID(mountID));
+		if spellID then
+			return spellID;
+		end
+	end
+	if IsMountJournalScanned then
+		return MountSpellIDs[name];
+	end
+	IsMountJournalScanned, MountSpellIDs = true, {};
+	if C_MountJournal.GetMountIDs then
+		for _, mountID in ipairs(C_MountJournal.GetMountIDs()) do
+			local spellID = select(2, C_MountJournal.GetMountInfoByID(mountID));
+			local spellName = spellID and CPAPI.GetSpellInfo(spellID).name;
+			if ( spellName and not MountSpellIDs[spellName] ) then
+				MountSpellIDs[spellName] = spellID;
+			end
+		end
+	end
+	return MountSpellIDs[name];
+end
+
 local function GetUsableSpellID(data)
-	return ( data.link and data.link:match('spell:(%d+)') )
-		or CPAPI.GetSpellInfo(data.spell).spellID or data.spell;
+	local spell = data.spell;
+	-- NOTE: a spell can be stored by name, by ID, or with a link only. The
+	-- action button needs a numeric ID for its icon, cooldown, usability
+	-- checks and cast, so every form is resolved to one here.
+	return tonumber(data.spellID)
+		or tonumber(data.link and data.link:match('spell:(%d+)'))
+		or tonumber(spell)
+		or ( spell and CPAPI.GetSpellInfo(spell).spellID )
+		or GetMountSpellIDByName(spell)
+		or spell;
 end
 
 local function GetCustomAction(data)
