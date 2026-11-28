@@ -67,16 +67,21 @@ local CampActions = {
 local MountSpellIDByName, MountSpellNameByID, IsMountJournalScanned;
 
 local function ScanMountJournal()
-	MountSpellIDByName, MountSpellNameByID, IsMountJournalScanned = {}, {}, true;
+	MountSpellIDByName, MountSpellNameByID = {}, {};
 	if not ( C_MountJournal and C_MountJournal.GetMountIDs ) then return end
+	local numFound = 0;
 	for _, mountID in ipairs(C_MountJournal.GetMountIDs()) do
 		local spellID = select(2, C_MountJournal.GetMountInfoByID(mountID));
 		local spellName = spellID and CPAPI.GetSpellInfo(spellID).name;
 		if ( spellName and not MountSpellIDByName[spellName] ) then
 			MountSpellIDByName[spellName] = spellID;
 			MountSpellNameByID[spellID]   = spellName;
+			numFound = numFound + 1;
 		end
 	end
+	-- NOTE: an empty journal means it has not loaded yet, not that no mount is
+	-- a spell. Leaving the flag unset lets a later lookup scan again.
+	IsMountJournalScanned = numFound > 0 or nil;
 end
 
 local function ScanMountJournalOnce()
