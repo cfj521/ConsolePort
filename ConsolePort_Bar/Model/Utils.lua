@@ -4,6 +4,7 @@ env.db         = ConsolePort:DB();
 env.Const      = {};
 env.Attributes = { GUID = CPAPI.ActionButtonGUID };
 env.UIHandler  = CPAPI.CreateEventHandler({'Frame'}, {
+	'PLAYER_ENTERING_WORLD';
 	'PLAYER_REGEN_DISABLED';
 	'PLAYER_REGEN_ENABLED';
 }); local db, L, UIHandler = env.db, env.db.Locale, env.UIHandler;
@@ -23,12 +24,32 @@ function UIHandler:OnDataLoaded()
 	self:HideBlizzard()
 	env.Manager:CacheActionButtons(self)
 	env:TriggerEvent('OnEnvLoaded')
+	-- The optional bars follow settings, and the data source that holds
+	-- them is only registered by OnEnvLoaded, so they cannot be hidden
+	-- as part of HideBlizzard. Doing that saw no settings and left every
+	-- bar on screen until its toggle was flipped by hand.
+	self:HideOptionalBlizzardBars()
 	for bar, setting in pairs(env.OptionalBlizzardBars) do
 		env:RegisterSafeCallback('Settings/'..setting, function(handler, hidden)
 			if hidden then handler:HideMultiBar(bar) end
 		end, self)
 	end
 	return CPAPI.BurnAfterReading;
+end
+
+function UIHandler:HideOptionalBlizzardBars()
+	for bar, setting in pairs(env.OptionalBlizzardBars) do
+		if env(setting) then
+			self:HideMultiBar(bar)
+		end
+	end
+end
+
+function UIHandler:PLAYER_ENTERING_WORLD()
+	-- Blizzard builds these bars lazily and can show a hidden one again
+	-- when something re-enables it, so the outcome of the settings is
+	-- reapplied once the world is ready. Delay it while in combat.
+	env.db:RunSafe(self.HideOptionalBlizzardBars, self)
 end
 
 function UIHandler:PLAYER_REGEN_DISABLED()
