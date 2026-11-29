@@ -133,11 +133,13 @@ function Display:CreateTutorials()
 		local iA, iB = fields[a].sort, fields[b].sort;
 		return iA < iB;
 	end) do
-		local widget = CreateFrame('CheckButton', nil, self.Tutorial, 'CPPopupButtonBaseTemplate')
-		Mixin(widget, env.SharedConfig.Env.Setting, TutorialSetting)
-		widget.layoutIndex = layoutIndex();
-		widget:SetData(varID, data)
-		widget:Show()
+		if not data.hide then
+			local widget = CreateFrame('CheckButton', nil, self.Tutorial, 'CPPopupButtonBaseTemplate')
+			Mixin(widget, env.SharedConfig.Env.Setting, TutorialSetting)
+			widget.layoutIndex = layoutIndex();
+			widget:SetData(varID, data)
+			widget:Show()
+		end
 	end
 	self.Tutorial:Layout()
 

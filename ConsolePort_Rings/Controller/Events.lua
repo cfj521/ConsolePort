@@ -67,7 +67,7 @@ end
 if CPAPI.IsCamelotVersion then
 	Events:RegisterUnitEvent('UNIT_AURA', 'player')
 	function Events:UNIT_AURA()
-		if not self:IsAutoEnabled() then return end;
+		if not self:IsCampEnabled() then return end;
 		_(self.ToggleCampActions, self)
 	end
 end
@@ -86,12 +86,12 @@ function Events:ACTIONBAR_SLOT_CHANGED()
 end
 
 function Events:BAG_UPDATE_DELAYED()
+	if CPAPI.IsCamelotVersion and self:IsCampEnabled() then
+		_(self.ToggleCampActions, self)
+	end
 	if not self:IsAutoEnabled() then return end;
 	_(self.ToggleInventoryQuestItems, self, not self.announcedBagAdditions)
 	_(self.AddAllQuestWatchItems, self)
-	if CPAPI.IsCamelotVersion then
-		_(self.ToggleCampActions, self)
-	end
 	self.announcedBagAdditions = true; -- Only announce once per session
 end
 
@@ -106,8 +106,12 @@ function Events:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
 	if isInitialLogin or isReloadingUi then
 		env.IsDataReady = true;
 		self:QueueRefresh()
-		if CPAPI.IsCamelotVersion and self:IsAutoEnabled() then
-			_(self.ToggleCampActions, self)
+		if CPAPI.IsCamelotVersion then
+			if self:IsCampEnabled() then
+				_(self.ToggleCampActions, self)
+			else
+				_(self.ClearCampActions, self) -- drop leftovers from a previous session
+			end
 		end
 		self:UnregisterEvent('PLAYER_ENTERING_WORLD')
 	end

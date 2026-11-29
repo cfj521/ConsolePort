@@ -17,6 +17,10 @@ function Auto:IsAutoEnabled()
 	return self.autoAssignExtras;
 end
 
+function Auto:IsCampEnabled()
+	return self.autoAssignCamp;
+end
+
 function Auto:HasExtraActionButton()
 	return self.hasExtraActionButton;
 end
@@ -25,8 +29,23 @@ function Auto:OnAutoAssignedChanged()
 	self.autoAssignExtras = db('ringAutoExtra')
 end
 
+function Auto:OnCampAssignedChanged()
+	self.autoAssignCamp = db('ringAutoCamp')
+end
+
+function Auto:OnCampSettingChanged()
+	self:OnCampAssignedChanged()
+	if self:IsCampEnabled() then
+		self:ToggleCampActions()
+	else
+		self:ClearCampActions()
+	end
+end
+
 db:RegisterCallback('Settings/ringAutoExtra', Auto.OnAutoAssignedChanged, Auto)
+db:RegisterSafeCallback('Settings/ringAutoCamp', Auto.OnCampSettingChanged, Auto)
 env:AddLoader(Auto.OnAutoAssignedChanged)
+env:AddLoader(Auto.OnCampAssignedChanged)
 
 ---------------------------------------------------------------
 -- Helpers
@@ -221,6 +240,7 @@ function Auto:ToggleCampItem(itemID, enabled)
 end
 
 function Auto:ToggleCampActions()
+	if not self:IsCampEnabled() then return end;
 	local function HasAura(spellID)
 		return C_UnitAuras.GetPlayerAuraBySpellID(spellID) ~= nil;
 	end
@@ -229,5 +249,21 @@ function Auto:ToggleCampActions()
 	end
 	for itemID, spellID in pairs(env.CampItems) do
 		self:ToggleCampItem(itemID, HasAura(spellID) and C_Item.GetItemCount(itemID) > 0)
+	end
+end
+
+function Auto:ClearCampActions()
+	local set = env:GetSet(DEFAULT_SET, true);
+	if not set then return end;
+	local removed = false;
+	for i = #set, 1, -1 do
+		local info = set[i];
+		if ( info.camp or info.campItem ) then
+			self:RemoveSavedVar(DEFAULT_SET, i)
+			removed = true;
+		end
+	end
+	if removed then
+		self:RefreshAll()
 	end
 end

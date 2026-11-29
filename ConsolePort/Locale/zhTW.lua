@@ -641,7 +641,9 @@ L['Auto-set target to match soft target.'] = '自動設置目標以匹配软目�
 L['Automatic Binding Backups'] = '自動快捷鍵備份';
 L['Automatic Cursor Timeout'] = '自動光標超時';
 L['Automatically add tracked quest items and extra spells to main utility ring.'] = '自動將追踪的任務物品和額外法術添加到主工具環。';
+L['Automatically add sitting, the sleeping bag and professions to main utility ring near a campfire.'] = '靠近營火時，自動將坐下、睡袋和專業添加到主工具環。';
 L['Automatically backup your bindings when you change them, for import and export.'] = '當你更改快捷鍵時自動備份它們，用於导入和导出。';
+L['Automatically Bind Campfire Actions'] = '自動绑定營火動作';
 L['Automatically Bind Extra Items'] = '自動绑定額外物品';
 L['Automatically Control Cursor Pickups'] = '自動控製光標拾取';
 L['Automatically control cursor when picking up items.'] = '拾取物品時自動控製光標。';
@@ -1545,6 +1547,7 @@ L['The game drops the modifier from a combination that has no binding and fires 
 L['The micro menu with shortcuts and bag slots, opened by a notch or by mouse over.'] = '帶有捷徑和背包插槽的微型選單，透過凹口或滑鼠懸停開啟。';
 L['The modifier can be used to nudge the cursor position with the directional pad.'] = '修飾鍵可用於通過方向鍵推動光標位置。';
 L['The modifier can be used to scroll together with the directional pad.'] = '修飾鍵可與方向鍵一起用於滚動。';
+L['The nearby campfire bonus must be active.'] = '需要附近營火的加成處於啟動狀態。';
 L['The notch that opens the toolbar.'] = '開啟工具列的凹口。';
 L['The quick menu binding can be used to close the menu as well.'] = '快捷菜單快捷鍵也可用於關閉菜單。';
 L["The Reticle style shows the game's own swing timer instead."] = '準心樣式改為顯示遊戲內建的揮擊計時器。';

@@ -10,6 +10,12 @@ env.Variables = {
 		name = 'Automatically Bind Extra Items';
 		desc = 'Automatically add tracked quest items and extra spells to main utility ring.';
 	};
+	ringAutoCamp = _{Data.Bool(true);
+		name = 'Automatically Bind Campfire Actions';
+		desc = 'Automatically add sitting, the sleeping bag and professions to main utility ring near a campfire.';
+		note = 'The nearby campfire bonus must be active.';
+		hide = not CPAPI.IsCamelotVersion;
+	};
 	ringBindCursorItem = _{Data.Bool(true);
 		name = 'Bind Cursor Items';
 		desc = 'Press a ring binding to place a cursor item into the bound ring.';
