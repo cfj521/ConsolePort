@@ -7,6 +7,7 @@ Secure:Execute(([[
 	DATA = newtable()
 	META = newtable()
 	SWAP = newtable()
+	MENU = newtable()
 	TYPE = '%s';
 ]]):format(CPAPI.ActionTypeRelease))
 
@@ -28,7 +29,15 @@ Secure:CreateEnvironment({
 		local radius, itemSize = self::SetDynamicRadius(numActive)
 		local invertY = self:GetAttribute('axisInversion')
 
-		self:SetAttribute(%q, self::GetButtonsHeld())
+		-- The trigger names the button the ring answers to, and the control
+		-- keys read it to keep their own keys off that button. A redraw with
+		-- nothing held (the release that opened a nested set) must not wipe
+		-- it, or the remove key would take the ring's own chord and the ring
+		-- would stop answering that key.
+		local held = self::GetButtonsHeld()
+		if held then
+			self:SetAttribute(%q, held)
+		end
 		self:SetAttribute('state', set)
 		control:ChildUpdate('state', set)
 
@@ -100,14 +109,19 @@ Secure:CreateEnvironment({
 
 		local button = ...;
 		local set = self::GetRingSetFromButton(button)
-		LAST = button;
 
+		-- The argument here is the set name ('foods'), not a click ID. LAST
+		-- has to keep the click ID that opened the ring ('LeftButton', which
+		-- Enable stored), or Commit can never match it and every click in the
+		-- nested set is dropped. For the same reason the accept key has to
+		-- click with a mouse button, not with the set name.
 		local trigger = %q;
 		local pressAndHold = %q;
 
 		self:SetAttribute(trigger, nil)
 		self::SetRemoveBinding(true)
-		self::SetAcceptBinding(true, button)
+		self::SetAcceptBinding(true, 'LeftButton')
+		self::SetCancelBinding()
 
 		self::SetContextAttribute('state', set)
 		self::SetContextAttribute(pressAndHold, false)
@@ -178,6 +192,38 @@ Secure:CreateEnvironment({
 			end
 		end
 	]]):format(env.Attributes.AcceptButton, env.Attributes.AcceptBlocked);
+	SetCancelBinding = ([[
+		local name = self:GetName();
+		local target = self:GetFrameRef('Cancel'):GetName();
+
+		-- The ring opens on a chord, so while it is up the engine looks every
+		-- key up under the modifiers actually held. GetBindingKey returns the
+		-- game menu key as a full chord ("SHIFT-PADBACK"), so the key is
+		-- claimed as bound, and its bare button again under each active
+		-- combination.
+		local mods = { self::GetActiveModifiers() };
+		for _, key in ipairs(MENU) do
+			layers::Claim(name, 'MODAL', key, 'click', target)
+			local bare = key:match('[^-]+$');
+			if bare then
+				for _, mod in ipairs(mods) do
+					layers::Claim(name, 'MODAL', mod..bare, 'click', target)
+				end
+			end
+		end
+
+		-- The cancel button is a plain gamepad button, so it gets the same
+		-- modifier top-up as the accept and remove buttons. It is skipped
+		-- when it already is one of those, or the key that opened the ring:
+		-- otherwise the same press would both open and close it.
+		local cancel = self:GetAttribute(%q)
+		if cancel and cancel ~= self:GetAttribute(%q)
+		and cancel ~= self:GetAttribute(%q) and cancel ~= self:GetAttribute(%q) then
+			for _, binding in ipairs({ self::GetBindingsForButton(cancel) }) do
+				layers::Claim(name, 'MODAL', binding, 'click', target)
+			end
+		end
+	]]):format(env.Attributes.CancelButton, env.Attributes.AcceptButton, env.Attributes.RemoveButton, env.Attributes.TriggerButton);
 	-----------------------------------------------------------
 	-- Sticky index
 	-----------------------------------------------------------
@@ -224,6 +270,7 @@ Secure:CreateEnvironment({
 		self::DrawSelectedRing(set)
 		self::SetRemoveBinding(true)
 		self:Show()
+		self::SetCancelBinding()
 
 		if not pressAndHold then
 			self::SetAcceptBinding(true, button)
@@ -238,6 +285,9 @@ Secure:CreateEnvironment({
 	Commit = [[
 		local button, stickySelect, pressAndHold = ...;
 		if LAST ~= button then return end;
+		-- The ring can be closed while the trigger is still held (cancel key,
+		-- game menu key). Its release must not commit a selection then.
+		if not self:IsShown() then return end;
 
 		local index = self::GetIndex()
 		if stickySelect then
@@ -301,6 +351,16 @@ Secure:Hook(Secure.Remove, 'OnClick', [[
 		return control:::OnStickyIndexChanged()
 	end
 	return control::ClearStickyIndex()
+]])
+
+---------------------------------------------------------------
+-- Cancel
+---------------------------------------------------------------
+-- In a wrapped script, self is the wrapped button and control is the ring
+-- that wrapped it, which is where Disable lives.
+Secure:SetFrameRef('Cancel', Secure.Cancel)
+Secure:Hook(Secure.Cancel, 'OnClick', [[
+	control::Disable()
 ]])
 
 ---------------------------------------------------------------
@@ -426,11 +486,45 @@ function Secure:OnPositionChanged()
 end
 
 function Secure:OnAcceptButtonChanged()
-	self:SetAttribute(env.Attributes.AcceptButton, db('ringAcceptButton'))
+	local button = db('ringAcceptButton')
+	-- A button standing in for a modifier can never accept: the layer
+	-- controller owns its key, so a claim of ours on it never reaches the
+	-- ring. That is what a shoulder button set to emulate SHIFT does, and it
+	-- would leave the ring with no way to use a selection. Fall back to the
+	-- default key in that case.
+	local owners = db.Gamepad.Index.Modifier.Owner
+	if button and owners[button] then
+		local fallback = db:GetDefault('ringAcceptButton')
+		-- The registered default is read through the settings chain, so it
+		-- can hand the blocked value back; take the built-in key then.
+		if ( not fallback or owners[fallback] ) then
+			fallback = 'PAD1'
+		end
+		if ( self.blockedAcceptButton ~= button ) then
+			self.blockedAcceptButton = button
+			CPAPI.Log(db.Locale('Accept Button %s is a modifier and cannot confirm. Using %s instead.', button, fallback))
+		end
+		button = fallback
+	else
+		self.blockedAcceptButton = nil
+	end
+	self:SetAttribute(env.Attributes.AcceptButton, button)
 end
 
 function Secure:OnRemoveButtonChanged()
 	self:SetAttribute(env.Attributes.RemoveButton, db('ringRemoveButton'))
+end
+
+function Secure:OnCancelButtonChanged()
+	self:SetAttribute(env.Attributes.CancelButton, db('ringCancelButton'))
+end
+
+function Secure:OnMenuBindingChanged()
+	local body = 'wipe(MENU)';
+	for _, key in ipairs({ GetBindingKey('TOGGLEGAMEMENU') }) do
+		body = ('%s\nMENU[#MENU + 1] = %q;'):format(body, key)
+	end
+	self:Execute(body)
 end
 
 function Secure:OnPressAndHoldChanged()
@@ -451,6 +545,8 @@ db:RegisterSafeCallbacks(Secure.OnPrimaryStickChanged, Secure,
 db:RegisterSafeCallback('Settings/ringPosition', Secure.OnPositionChanged, Secure)
 db:RegisterSafeCallback('Settings/ringRemoveButton',   Secure.OnRemoveButtonChanged,  Secure)
 db:RegisterSafeCallback('Settings/ringAcceptButton',   Secure.OnAcceptButtonChanged,  Secure)
+db:RegisterSafeCallback('Settings/ringCancelButton',   Secure.OnCancelButtonChanged,  Secure)
+db:RegisterSafeCallback('OnNewBindings',               Secure.OnMenuBindingChanged,   Secure)
 db:RegisterSafeCallback('Settings/ringPressAndHold',   Secure.OnPressAndHoldChanged,  Secure)
 db:RegisterSafeCallback('Settings/ringStickySelect',   Secure.OnStickySelectChanged,  Secure)
 
@@ -478,6 +574,8 @@ env:AddLoader(function(self)
 	});
 
 	self:OnAcceptButtonChanged()
+	self:OnCancelButtonChanged()
+	self:OnMenuBindingChanged()
 	self:OnPositionChanged()
 	self:OnRemoveButtonChanged()
 	self:OnAxisInversionChanged()

@@ -65,6 +65,12 @@ function Ring:GetTooltipUsePrompt()
 	return env:GetTooltipPrompt(USE, self:GetValidAcceptButton());
 end
 
+function Ring:GetTooltipCancelPrompt()
+	local button = self:GetAttribute(env.Attributes.CancelButton)
+	if not button or button == self:GetAttribute(env.Attributes.AcceptButton) then return end;
+	return env:GetTooltipPrompt(CANCEL, button);
+end
+
 function Ring:GetValidAcceptButton()
 	return   self:GetAttribute(env.Attributes.TriggerButton)
 	or ( not self:GetAttribute(env.Attributes.AcceptBlocked)

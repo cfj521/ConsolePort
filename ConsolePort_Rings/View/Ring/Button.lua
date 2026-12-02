@@ -97,11 +97,15 @@ function Button:SetFocusTooltip()
 
 	local use = env.Frame:GetTooltipUsePrompt()
 	local remove = env.Frame:GetTooltipRemovePrompt()
+	local cancel = env.Frame.GetTooltipCancelPrompt and env.Frame:GetTooltipCancelPrompt()
 	if use then
 		GameTooltip:AddLine(use)
 	end
 	if ( remove and remove ~= use ) then
 		GameTooltip:AddLine(remove)
+	end
+	if ( cancel and cancel ~= use and cancel ~= remove ) then
+		GameTooltip:AddLine(cancel)
 	end
 	GameTooltip:Show()
 end

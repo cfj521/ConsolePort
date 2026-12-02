@@ -57,6 +57,10 @@ env.Variables = {
 		name = 'Remove Button';
 		desc = 'Button used to remove a selected item from an editable ring.';
 	};
+	ringCancelButton = _{Data.Button('PAD2');
+		name = 'Cancel Button';
+		desc = 'Button used to close a ring without using anything. The game menu key also closes the ring.';
+	};
 };
 
 ConsolePort:AddVariables(env.Variables)
@@ -74,6 +78,7 @@ env.Attributes = {
 	StickySelect   = 'stickySelect';
 	PressAndHold   = 'pressAndHold';
 	AcceptButton   = 'acceptButton';
+	CancelButton   = 'cancelButton';
 	RemoveButton   = 'removeButton';
 	AcceptBlocked  = 'acceptButtonBlocked';
 	RemoveBlocked  = 'removeButtonBlocked';
