@@ -196,11 +196,11 @@ Secure:CreateEnvironment({
 		local name = self:GetName();
 		local target = self:GetFrameRef('Cancel'):GetName();
 
-		-- The ring opens on a chord, so while it is up the engine looks every
-		-- key up under the modifiers actually held. GetBindingKey returns the
-		-- game menu key as a full chord ("SHIFT-PADBACK"), so the key is
-		-- claimed as bound, and its bare button again under each active
-		-- combination.
+		-- The game menu key closes the ring while it is up. GetBindingKey
+		-- returns it as the whole key the player presses ("SHIFT-PADBACK"),
+		-- so it is claimed as bound. Its bare button is claimed again under
+		-- each active modifier, because the ring opens on a chord and the
+		-- engine looks the combination up as it is held.
 		local mods = { self::GetActiveModifiers() };
 		for _, key in ipairs(MENU) do
 			layers::Claim(name, 'MODAL', key, 'click', target)

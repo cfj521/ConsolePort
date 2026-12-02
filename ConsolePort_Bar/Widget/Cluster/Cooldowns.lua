@@ -208,8 +208,8 @@ end
 local function watchCooldownVisibility(cooldown)
 	cooldown.flyoutWatched = true;
 	ProxyCooldown.OnLoad(cooldown)
-	cooldown:HookScript('OnShow', queueCooldownVisibility)
-	cooldown:HookScript('OnHide', onWatchedCooldownHide)
+	env.HookCooldownScript(cooldown, 'OnShow', queueCooldownVisibility)
+	env.HookCooldownScript(cooldown, 'OnHide', onWatchedCooldownHide)
 end
 
 ---------------------------------------------------------------
@@ -334,7 +334,7 @@ end
 local function updateCooldownEdge(cooldown)
 	local edge, duration = cooldown.clusterEdge, cooldown.clusterEdgeDuration;
 	if isEdgeHidden(cooldown) then
-		if edge:IsShown() then edge:Hide() end;
+		edge:Hide()
 		return;
 	end
 	local rotation;
@@ -370,8 +370,8 @@ local function maskCooldownEdge(cooldown, parent, mask, texture)
 
 	cooldown:SetDrawEdge(false)
 	cooldown:SetDrawBling(false)
-	cooldown:HookScript('OnUpdate', updateCooldownEdge)
-	cooldown:HookScript('OnHide', hideCooldownEdge)
+	env.HookCooldownScript(cooldown, 'OnUpdate', updateCooldownEdge)
+	env.HookCooldownScript(cooldown, 'OnHide', hideCooldownEdge)
 end
 
 local function extendCooldownEdge(cooldown, mask, scale)
@@ -580,7 +580,9 @@ if SWING_TYPES then
 		local covered = button.cooldown.clusterCasting or isCooldownShown(button.cooldown)
 			or isCooldownShown(button.lossOfControlCooldown) or isCooldownShown(button.chargeCooldown);
 		local alpha = covered and 0 or 1;
-		if ( cooldown:GetAlpha() == alpha ) then return end;
+		-- The frame's alpha can be secret.
+		if ( cooldown.swingAlpha == alpha ) then return end;
+		cooldown.swingAlpha = alpha;
 		cooldown:SetAlpha(alpha)
 		button.cooldown:UpdateModifierIcons()
 	end
@@ -810,7 +812,7 @@ function Cooldowns:HasVisibleCooldownNumbers()
 	else
 		enabled = GetCVarBool('countdownForCooldowns');
 	end
-	return enabled and ( isCooldownShown(normal) or ( isCooldownShown(swing) and swing:GetAlpha() > 0 ) );
+	return enabled and ( isCooldownShown(normal) or ( isCooldownShown(swing) and swing.swingAlpha == 1 ) );
 end
 
 function Cooldowns:GetCooldownWithoutGCD()

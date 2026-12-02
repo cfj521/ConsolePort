@@ -8,6 +8,7 @@ local LoadoutMixin, LoadoutInfo = db:Register('LoadoutMixin', {}), db:Register('
 	--------------------------------------------------------------
 	DictCounter   = 0;
 	Custom        = {};
+	Targeting     = {};
 	Bindings      = {};
 	Headers       = {};
 	Actionbar     = {};
@@ -67,10 +68,31 @@ do local customHeader = ' |TInterface\\Store\\category-icon-featured:18:18:0:0:6
 end
 
 do local primaryHeader = '  |TInterface\\Store\\category-icon-wow:18:18:0:0:64:64:18:46:18:46|t  ' .. PRIMARY;
+	_G[primaryHeader] = primaryHeader;
 	function LoadoutInfo:AddPrimaryBinding(name, bindingID, readonly)
 		self:AddBindingToCategory(name, bindingID, primaryHeader, readonly)
 		self.Custom[bindingID] = name;
-		self.Headers[bindingID] = customHeader;
+		self.Headers[bindingID] = primaryHeader;
+	end
+end
+
+do local targetingHeader = ' |TInterface\\Store\\category-icon-weapons:18:18:0:0:64:64:18:46:18:46|t  ' .. BINDING_HEADER_TARGETING;
+	local nativeHeader, remainder = 'BINDING_HEADER_TARGETING', L'Unit Targeting';
+	_G[targetingHeader] = targetingHeader;
+	function LoadoutInfo:AddTargetingBinding(name, bindingID, readonly)
+		self:AddBindingToCategory(name, bindingID, targetingHeader, readonly)
+		self.Custom[bindingID] = name;
+		self.Headers[bindingID] = targetingHeader;
+		self.Targeting[bindingID] = true;
+	end
+
+	function LoadoutInfo:GetTargetingHeader(bindingID, header)
+		if self.Targeting[bindingID] then
+			return targetingHeader, false;
+		elseif ( header == nativeHeader ) then
+			return header, remainder;
+		end
+		return header, self:GetCategoryName(header);
 	end
 end
 
@@ -118,6 +140,7 @@ function LoadoutInfo:RefreshDictionary()
 		-- wipe custom handlers
 		wipe(self.Actionbar)
 		wipe(self.Custom)
+		wipe(self.Targeting)
 
 		-- custom
 		for i, data in db:For('Bindings/Special') do
@@ -129,6 +152,11 @@ function LoadoutInfo:RefreshDictionary()
 			self:AddPrimaryBinding(data.name, data.binding, data.readonly)
 		end
 
+		-- targeting
+		for i, data in db:For('Bindings/Targeting') do
+			self:AddTargetingBinding(data.name, data.binding, data.readonly)
+		end
+
 		-- XML-registered bindings
 		local headerPrefix = self.HeaderPrefix
 		for i=1, numBindings do
@@ -136,6 +164,8 @@ function LoadoutInfo:RefreshDictionary()
 
 			if id:find('HEADER', 1, true) ~= 1 then
 				-- link binding IDs to their headers
+				local title;
+				header, title = self:GetTargetingHeader(id, header)
 				headers[id] = header;
 
 				-- NOTE: GetBindingName() is not reliable, use global
@@ -148,11 +178,10 @@ function LoadoutInfo:RefreshDictionary()
 
 				if action then
 					self:AddActionbarBinding(name, id, action)
-				elseif header then
+				elseif title then
 					-- add binding to its designated category table, omit binding index if not an actual binding
-					local title = self:GetCategoryName(header)
 					self:AddBindingToCategory(name, id, title)
-				elseif self:IsBindingMissingHeader(id) then
+				elseif ( title == nil and self:IsBindingMissingHeader(id) ) then
 					-- at this point, the binding definitely belongs in the "Other" category
 					self:AddBindingToCategory(name, id, BINDING_HEADER_OTHER)
 				end
@@ -437,6 +466,11 @@ function LoadoutInfo:RefreshCollections(flatten)
 	local COMPANION_MOUNT  = 'MOUNT';
 
 	-- Spells
+	local HAS_RANKS = CPAPI.IsCamelotVersion or CPAPI.IsClassicVersion or CPAPI.IsClassicEraVersion or CPAPI.IsAnniVersion;
+	local function GetRank(_, subName)
+		return HAS_RANKS and subName and subName:match('%d+') or '';
+	end
+
 	do  local spellBook, flyouts, flyoutNames = collect(self.Collectors.SpellBook,
 			flatten, BOOKTYPE_SPELL, SKILLTYPE_SPELL, SKILLTYPE_FLYOUT
 		);
@@ -456,7 +490,8 @@ function LoadoutInfo:RefreshCollections(flatten)
 					pickup  = function(id) CPAPI.PickupSpellBookItem(id, BOOKTYPE_SPELL) end;
 					tooltip = function(tooltip, id) tooltip:SetSpellBookItem(id, BOOKTYPE_SPELL) end;
 					texture = function(id) return CPAPI.GetSpellBookItemTexture(id, BOOKTYPE_SPELL) end;
-					title   = function(id) return CPAPI.GetSpellBookItemName(id, BOOKTYPE_SPELL) end;
+					title   = function(id) return (CPAPI.GetSpellBookItemName(id, BOOKTYPE_SPELL)) end;
+					rank    = function(id) return GetRank(CPAPI.GetSpellBookItemName(id, BOOKTYPE_SPELL)) end;
 					map     = function(map, id) return map.spellID(CPAPI.GetSpellBookItemInfo(id, BOOKTYPE_SPELL).spellID) end;
 					header  = ABILITIES;
 				})
@@ -491,7 +526,8 @@ function LoadoutInfo:RefreshCollections(flatten)
 				pickup  = function(id) CPAPI.PickupSpellBookItem(id, BOOKTYPE_PET) end;
 				tooltip = function(tooltip, id) tooltip:SetSpellBookItem(id, BOOKTYPE_PET) end;
 				texture = function(id) return CPAPI.GetSpellBookItemTexture(id, BOOKTYPE_PET) end;
-				title   = function(id) return CPAPI.GetSpellBookItemName(id, BOOKTYPE_PET) end;
+				title   = function(id) return (CPAPI.GetSpellBookItemName(id, BOOKTYPE_PET)) end;
+				rank    = function(id) return GetRank(CPAPI.GetSpellBookItemName(id, BOOKTYPE_PET)) end;
 				map     = function(map, id) return map.spellID(CPAPI.GetSpellBookItemInfo(id, BOOKTYPE_PET).spellID) end;
 				header  = ABILITIES;
 			})

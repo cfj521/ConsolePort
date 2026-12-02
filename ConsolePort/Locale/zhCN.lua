@@ -21,7 +21,7 @@ L.FORMAT_HOLD_BINDING         = '%s（按住）'; -- en:c3ecd1b3
 L.FORMAT_RING_NUMERICAL       = '|cFF00FFFF%s|r 环'; -- en:68d18518
 L.NAME_EASY_MOTION            = '目标单位框架（按住）'; -- en:e6f0c131
 L.NAME_INSPECT                = '观察'; -- en:18ca87af
-L.NAME_INTERACT               = '互动'; -- en:53deafc6
+L.NAME_INTERACT               = '智能互动'; -- en:482c925f
 L.NAME_QUICK_MENU             = '快捷菜单'; -- en:ed9a0668
 L.NAME_RAID_CURSOR_FOCUS      = '团队光标(焦点)'; -- en:d350d370
 L.NAME_RAID_CURSOR_TARGET     = '团队光标(目标)'; -- en:8182d5d5
@@ -583,6 +583,7 @@ L['Add the interact binding to the interact tooltip.'] = '在互动提示框中�
 L['Add to %s'] = '添加到 %s';
 L['Add, remove or reset a frame from cursor stack.'] = '从光标堆栈添加、删除或重置框架。';
 L['Affects both mouse and gamepad.'] = '影响鼠标和手柄。';
+L['Aim With Reticle'] = '使用准星瞄准';
 L['Alignment'] = '对齐';
 L['Alignment of the counter text on buttons.'] = '按钮上计数器文本的对齐方式。';
 L['Alignment of the hotkey text on buttons.'] = '按钮上快捷键文本的对齐方式。';
@@ -710,6 +711,7 @@ L['Button to use to move the cursor rightwards.'] = '用于向右移动光标的
 L['Button to use to trigger the enter command.'] = '用于触发回车命令的按钮。';
 L['Button to use to trigger the escape command.'] = '用于触发 Esc 命令的按钮。';
 L['Button to use to trigger the space command.'] = '用于触发空格命令的按钮。';
+L['Button used to close a ring without using anything. The game menu key also closes the ring.'] = '用于关闭环形菜单而不使用任何内容的按键。游戏菜单键同样会关闭环形菜单。';
 L['Button used to confirm a selected item from a ring.'] = '用于确认从环中选择的物品的按钮。';
 L['Button used to remove a selected item from an editable ring.'] = '用于从可编辑环中删除选定物品的按钮。';
 L['Button |cFF00FFFF%s|r'] = '按钮 |cFF00FFFF%s|r';
@@ -861,6 +863,7 @@ L['Deadzone to clear focus after intercepting stick input.'] = '在截获摇杆�
 L['Decrease'] = '减少';
 L['Decrease lightness'] = '减少亮度';
 L['Decrease opacity'] = '减少不透明度';
+L['Default Action'] = '默认动作';
 L['Default to '] = '默认为 ';
 L['Delay before reactivating interface cursor after leaving combat, in seconds.'] = '脱离战斗后重新激活界面光标的延迟，以秒为单位。';
 L['Delay before starting to adjust angle when camera control is idle, in seconds.'] = '摄像机控制空闲时开始调整角度的延迟，以秒为单位。';
@@ -921,6 +924,7 @@ L['E.g. '] = '例如 ';
 L['Edit Binding'] = '编辑快捷键';
 L['Edit Mode'] = '编辑模式';
 L['Edit Slot'] = '编辑插槽';
+L['What the binding does when no hotkey prompt is selected.'] = '未选择任何热键提示时该绑定的行为。';
 L['empty'] = '空';
 L['Emulate '] = '模拟 ';
 L['Emulate P1 '] = '模拟 P1 ';
@@ -1594,6 +1598,7 @@ L['Type of LED color to use for the touchpad.'] = '用于触摸板的 LED 颜色
 L['Types are PlayStation, Xbox, or Generic.'] = '类型为 PlayStation、Xbox 或通用。';
 L['Unit Hotkeys'] = '单位快捷键';
 L['Unit Pool'] = '单位池';
+L['Unit Targeting'] = '单位选择';
 L['Unit Tooltips on Name Plate'] = '姓名板上的单位提示框';
 L['Units to watch, as lists of unit tokens selected by macro conditions. Use [] for the unconditional fallback.'] = '要监视的单位，以宏条件选择的单位标记列表形式。使用 [] 作为无条件回退。';
 L['Unknown device selected.'] = '选择了未知设备。';
@@ -1618,6 +1623,7 @@ L['Use Static Mode'] = '使用静态模式';
 L['Use the hardware cursor provided by the operating system.'] = '使用操作系统提供的硬件光标。';
 L['Use together with [@cursor] macros to place reticle spells in a single click.'] = '与 [@cursor] 宏一起使用，单击放置准星法术。';
 L['Used for interacting with the world, at a center-fixed position.'] = '用于在中心固定位置与世界互动。';
+L['Used when Press and Hold is disabled, and in nested rings.'] = '在按住模式关闭时以及嵌套环形菜单中生效。';
 L['Uses global tint color when transparent.'] = '透明时使用全局色调颜色。';
 L['Uses the default hotkey icons instead of the custom icons provided by ConsolePort.'] = '使用默认快捷键图标而不是 ConsolePort 提供的自定义图标。';
 L['Utility rings for spells, items and macros, selected with the radial stick.'] = '用于法术、物品和宏的实用环，通过径向摇杆选择。';
@@ -1960,6 +1966,7 @@ L['Takes the format of...\n|cFF3FC7EB[condition] Preset Name; nil|r\n\nAuto-save
 自动保存的预设命名为“角色（专精）服务器”，在经典版本中使用职业代替专精。
 
 条件满足时，预设会在战斗外加载。角色预设优先于设备预设。]];
+L['|cff0070ddL[Aim With Reticle]|r targets the unit under the reticle on release, unless a hotkey was pressed.'] = '|cff0070ddL[Aim With Reticle]|r 在松开时选中准星下的单位，除非按下了热键。';
 L['|cff0070ddnode|r is the current frame under scrutinization.\n|cff0070ddunit|r is the current unit ID for the frame.'] = [[|cff0070ddnode|r 是当前正在检查的框架。
 |cff0070ddunit|r 是该框架当前的单位标识。]];
 
