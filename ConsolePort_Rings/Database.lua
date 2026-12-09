@@ -53,7 +53,7 @@ env.Variables = {
 		name = 'Accept Button';
 		desc = 'Button used to confirm a selected item from a ring.';
 	};
-	ringRemoveButton = _{Data.Button('PADRSHOULDER');
+	ringRemoveButton = _{Data.Button('PADRTRIGGER');
 		name = 'Remove Button';
 		desc = 'Button used to remove a selected item from an editable ring.';
 	};

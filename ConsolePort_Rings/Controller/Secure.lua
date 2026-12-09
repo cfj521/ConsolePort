@@ -271,10 +271,10 @@ Secure:CreateEnvironment({
 		self::SetRemoveBinding(true)
 		self:Show()
 		self::SetCancelBinding()
-
-		if not pressAndHold then
-			self::SetAcceptBinding(true, button)
-		end
+		-- The accept key is registered in both modes: in press-and-hold the
+		-- trigger still uses the selection on release, but the player can
+		-- also confirm with the accept button without letting go.
+		self::SetAcceptBinding(true, button)
 	]];
 	Disable = [[
 		self::ClearContext()
@@ -303,6 +303,13 @@ Secure:CreateEnvironment({
 	Hold = [[
 		local button, down, stickySelect, pressAndHold = ...;
 		if down then
+			-- The accept key clicks the ring with the same mouse button the
+			-- trigger did, so a down event while the ring is already up comes
+			-- from that key. Hold off and let its release commit, instead of
+			-- redrawing the ring under the player.
+			if self:IsShown() and LAST == button then
+				return
+			end
 			self::Enable(button, stickySelect, pressAndHold)
 		else
 			self::Commit(button, stickySelect, pressAndHold)

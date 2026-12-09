@@ -62,7 +62,13 @@ function Ring:GetTooltipRemovePrompt()
 end
 
 function Ring:GetTooltipUsePrompt()
-	return env:GetTooltipPrompt(USE, self:GetValidAcceptButton());
+	-- The accept button is registered in both modes and confirms on its own,
+	-- so it is what the prompt should name. Fall back to the trigger when it
+	-- cannot be used.
+	local button = ( not self:GetAttribute(env.Attributes.AcceptBlocked)
+	                 and self:GetAttribute(env.Attributes.AcceptButton) )
+	or self:GetAttribute(env.Attributes.TriggerButton);
+	return env:GetTooltipPrompt(USE, button);
 end
 
 function Ring:GetTooltipCancelPrompt()
