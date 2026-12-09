@@ -27,7 +27,7 @@ Secure:CreateEnvironment({
 
 		local numActive = #RING;
 		local radius, itemSize = self::SetDynamicRadius(numActive)
-		local invertY = self:GetAttribute('axisInversion')
+		local invertY = self:GetAttribute('axisInversion') or 1;
 
 		-- The trigger names the button the ring answers to, and the control
 		-- keys read it to keep their own keys off that button. A redraw with
@@ -488,8 +488,9 @@ end
 
 function Secure:OnPositionChanged()
 	local pos = db('ringPosition')
+	local point = pos.point or 'CENTER';
 	self:ClearAllPoints()
-	self:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+	self:SetPoint(point, UIParent, pos.relPoint or point, pos.x or 0, pos.y or 0)
 end
 
 function Secure:OnAcceptButtonChanged()
