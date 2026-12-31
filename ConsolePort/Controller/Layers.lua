@@ -223,9 +223,9 @@ Layers.Env = {
 		self::ClearRow()
 		wipe(ROW)
 
-		local strict = STRICT and ( chord ~= '' );
+		local strict = STRICT and ( layer ~= '' );
 		local ownStored, ownBound = STORED[chord], BINDINGS[chord];
-		for i = 1, ( chord ~= '' ) and 4 or 2 do
+		for i = 1, ( chord ~= '' or strict ) and 4 or 2 do
 			local set;
 			if     ( i == 1 ) then set = BINDINGS[layer];
 			elseif ( i == 2 ) then set = STORED[layer];
@@ -247,12 +247,21 @@ Layers.Env = {
 								self::Claim(ROWOWNER, LEVEL_BASE, key, 'binding', entry[2])
 							end
 							APPLIED[#APPLIED + 1] = key;
+						else
+							local key = chord..button;
+							if not ALIAS[key] then
+								self::Claim(ROWOWNER, LEVEL_BASE, key, 'click', VOID, 'LeftButton')
+								APPLIED[#APPLIED + 1] = key;
+							end
+							key = chord..emulated;
+							if not ALIAS[key] then
+								self::Claim(ROWOWNER, LEVEL_BASE, key, 'click', VOID, 'LeftButton')
+								APPLIED[#APPLIED + 1] = key;
+							end
 						end
 					elseif fallback then
 						local key = chord..button;
-						if ( strict and not ALIAS[key]
-							and not ( ownStored and ownStored[button] )
-							and not ( ownBound and ownBound[button] ) ) then
+						if ( strict and not ALIAS[key] ) then
 							self::Claim(ROWOWNER, LEVEL_BASE, key, 'click', VOID, 'LeftButton')
 							APPLIED[#APPLIED + 1] = key;
 						end
@@ -265,6 +274,47 @@ Layers.Env = {
 							else
 								self::Claim(ROWOWNER, LEVEL_BASE, key, 'binding', entry[2])
 							end
+							APPLIED[#APPLIED + 1] = key;
+						end
+					end
+					ROW[button] = true;
+				end
+			end
+		end
+		if strict then
+			-- The layer can differ from the engine chord (doubled, latched
+			-- or ordered), so bindings stored under the chord were not
+			-- applied above and must be blocked on the chord's keys too.
+			for button in pairs(STORED[chord] or EMPTY) do
+				if not ROW[button] and not CLAIMED[button] then
+					local emulated = EMULATED[button];
+					local key = chord..button;
+					if not ALIAS[key] then
+						self::Claim(ROWOWNER, LEVEL_BASE, key, 'click', VOID, 'LeftButton')
+						APPLIED[#APPLIED + 1] = key;
+					end
+					if emulated then
+						key = chord..emulated;
+						if not ALIAS[key] then
+							self::Claim(ROWOWNER, LEVEL_BASE, key, 'click', VOID, 'LeftButton')
+							APPLIED[#APPLIED + 1] = key;
+						end
+					end
+					ROW[button] = true;
+				end
+			end
+			for button in pairs(BINDINGS[chord] or EMPTY) do
+				if not ROW[button] and not CLAIMED[button] then
+					local emulated = EMULATED[button];
+					local key = chord..button;
+					if not ALIAS[key] then
+						self::Claim(ROWOWNER, LEVEL_BASE, key, 'click', VOID, 'LeftButton')
+						APPLIED[#APPLIED + 1] = key;
+					end
+					if emulated then
+						key = chord..emulated;
+						if not ALIAS[key] then
+							self::Claim(ROWOWNER, LEVEL_BASE, key, 'click', VOID, 'LeftButton')
 							APPLIED[#APPLIED + 1] = key;
 						end
 					end
