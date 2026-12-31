@@ -197,6 +197,14 @@ env:Register('Variables', CPAPI.Callable({
 		note = 'Showing it again requires a reload.';
 	};
 	---------------------------------------------------------------
+	_('ElvUI Bars', ACTIONBARS_LABEL);
+	---------------------------------------------------------------
+	hideElvUIBars = _{Data.Bool(true);
+		name = 'Hide ElvUI Action Bars';
+		desc = 'Hide ElvUI\'s action bars, pet bar, stance bar, totem bar, extra action button, micro bar and bag bar while ConsolePort is in use.';
+		note = 'Only applies when ElvUI is loaded. Does not change ElvUI\'s settings.';
+	};
+	---------------------------------------------------------------
 	_('Page Hotkeys', 'Action Buttons');
 	---------------------------------------------------------------
 	LABhotkeyColor = _{Data.Color(CreateColor( 0.75, 0.75, 0.75 ));

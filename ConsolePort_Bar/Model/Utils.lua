@@ -28,6 +28,7 @@ function UIHandler:OnDataLoaded()
 	-- as part of HideBlizzard. Doing that saw no settings and left every
 	-- bar on screen until its toggle was flipped by hand.
 	self:HideOptionalBars()
+	self:HideElvUIBars()
 	env.Manager:CacheActionButtons(self)
 	for bar, setting in pairs(env.OptionalBlizzardBars) do
 		env:RegisterSafeCallback('Settings/'..setting, function(handler, hidden)
@@ -53,6 +54,7 @@ function UIHandler:PLAYER_ENTERING_WORLD()
 	-- when something re-enables it, so the outcome of the settings is
 	-- reapplied once the world is ready. Delay it while in combat.
 	env.db:RunSafe(self.HideOptionalBars, self)
+	env.db:RunSafe(self.HideElvUIBars, self)
 end
 
 function UIHandler:PLAYER_REGEN_DISABLED()

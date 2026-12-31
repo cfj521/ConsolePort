@@ -42,4 +42,5 @@ View\Pet\Pet.xml
 View\Config\Config.xml
 
 Controller\Blizzard\Blizzard.xml
+Controller\ElvUI.lua
 Controller\Manager\Manager.xml
